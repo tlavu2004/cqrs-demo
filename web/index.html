@@ -66,6 +66,7 @@
   </div>
 
   <script>
+    const apiBase = location.protocol === 'file:' ? 'http://localhost:3000' : '';
     let currentUserId = '1';
     let postsData = [];
 
@@ -80,7 +81,7 @@
       }
 
       try {
-        const response = await fetch('http://localhost:3000/posts', {
+        const response = await fetch(`${apiBase}/posts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -103,7 +104,7 @@
 
     async function likePost(postId) {
       try {
-        const response = await fetch(`http://localhost:3000/posts/${postId}/like`, {
+        const response = await fetch(`${apiBase}/posts/${postId}/like`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ user_id: currentUserId })
@@ -122,7 +123,7 @@
       if (!confirm('Delete this post? This action cannot be undone.')) return;
 
       try {
-        const response = await fetch(`http://localhost:3000/posts/${postId}`, {
+        const response = await fetch(`${apiBase}/posts/${postId}`, {
           method: 'DELETE'
         });
 
@@ -140,7 +141,7 @@
       currentUserId = document.getElementById('userId').value;
 
       try {
-        const response = await fetch(`http://localhost:3000/feed/${currentUserId}`);
+        const response = await fetch(`${apiBase}/feed/${currentUserId}`);
         postsData = await response.json();
 
         if (postsData.length === 0) {
@@ -156,7 +157,7 @@
       } catch (error) {
         document.getElementById('feed').innerHTML = `
           <div class="text-center py-12 text-red-500 bg-white/50 rounded-2xl p-8 border-2 border-dashed border-red-200">
-            Error loading feed. Is the server running on localhost:3000?
+            Error loading feed. Is the API running?
           </div>
         `;
       }
