@@ -1,5 +1,5 @@
-import { consumeEvent } from './mq.js'
-import redis from './redis.js'
+import { consumeEvent } from './infra/mq.js'
+import redis from './infra/redis.js'
 
 consumeEvent(async (channel, msg) => {
   const event = JSON.parse(msg.content.toString());

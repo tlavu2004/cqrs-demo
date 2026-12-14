@@ -1,5 +1,5 @@
-import db from './db.js'
-import { publishEvent } from './mq.js'
+import db from './infra/db.js'
+import { publishEvent } from './infra/mq.js'
 
 export async function createPost(userId, caption, imageUrl) {
   const res = await db.query(
