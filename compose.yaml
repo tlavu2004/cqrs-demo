@@ -1,0 +1,75 @@
+x-app: &app
+  image: cqrs-demo-app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://cqrs:cqrs_demo@postgres:5432/cqrs_demo
+    MQ_URL: amqp://cqrs:cqrs_demo@rabbitmq:5672
+    REDIS_URL: redis://redis:6379
+    PORT: "3000"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: ["node", "src/worker.js"]
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: cqrs
+      POSTGRES_PASSWORD: cqrs_demo
+      POSTGRES_DB: cqrs_demo
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-posts.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cqrs", "-d", "cqrs_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.3
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: cqrs
+      RABBITMQ_DEFAULT_PASS: cqrs_demo
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "5672"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:8.12
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  redis-data:
