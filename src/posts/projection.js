@@ -1,11 +1,6 @@
-import { consumeEvent } from './infra/mq.js'
-import redis from './infra/redis.js'
+import redis from '../infra/redis.js'
 
-consumeEvent(async (channel, msg) => {
-  const event = JSON.parse(msg.content.toString());
-  console.log('Event:', event);
-  channel.ack(msg);
-
+export async function projectPostEvent(event) {
   if (event.type === 'PostCreated') {
     await redis.hSet(`post:${event.post.id}`, event.post);
     // Fan-out to followers (simplified: own feed)
@@ -17,6 +12,4 @@ consumeEvent(async (channel, msg) => {
   } else if (event.type === 'PostDeleted') {
     await redis.del(`post:${event.postId}`);
   }
-});
-
-console.log('Event handler is running');
+}

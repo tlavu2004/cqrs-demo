@@ -2,7 +2,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "worker": "node src/event-handler.js"
+    "worker": "node src/worker.js"
   },
   "dependencies": {
     "amqplib": "^0.10.9",

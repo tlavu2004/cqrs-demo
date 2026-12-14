@@ -1,4 +1,4 @@
-import redis from './infra/redis.js'
+import redis from '../infra/redis.js'
 
 // export async function getUserFeed(userId) {
 //   return await redis.lRange(`feed:${userId}`, 0, -1);
