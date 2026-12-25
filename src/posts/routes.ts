@@ -1,10 +1,11 @@
 import express from 'express'
-import { createPost, addLike, deletePost } from './commands.js'
-import { getUserFeed, getPost } from './queries.js'
+import { createPost, addLike, deletePost } from './commands.ts'
+import { getUserFeed, getPost } from './queries.ts'
+import type { CreatePostBody, PostRow } from './types.ts'
 
 const router = express.Router();
 
-router.post('/posts', async (req, res) => {
+router.post<Record<string, never>, PostRow, CreatePostBody>('/posts', async (req, res) => {
   const { user_id, caption, image_url } = req.body;
   const post = await createPost(user_id, caption, image_url);
   res.json(post);
