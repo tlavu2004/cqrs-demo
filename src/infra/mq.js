@@ -18,5 +18,11 @@ export async function consumeEvent(handler) {
   const conn = await amqp.connect(process.env.MQ_URL);
   const ch = await conn.createChannel();
   await ch.assertQueue(QUEUE_NAME);
-  ch.consume(QUEUE_NAME, (msg) => handler(ch, msg));
+  await ch.prefetch(1);
+  await ch.consume(QUEUE_NAME, (msg) => {
+    if (msg) handler(ch, msg).catch((error) => {
+      console.error('Post event consumer failed:', error);
+      process.exit(1);
+    });
+  });
 }
